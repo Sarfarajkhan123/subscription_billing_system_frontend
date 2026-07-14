@@ -1,0 +1,25 @@
+{
+  "name": "feature-subscriptions",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/features/subscriptions/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": [
+    "scope:feature"
+  ],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": [
+        "{workspaceRoot}/coverage/{projectRoot}"
+      ],
+      "options": {
+        "jestConfig": "libs/features/subscriptions/jest.config.ts",
+        "tsConfig": "libs/features/subscriptions/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

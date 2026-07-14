@@ -1,0 +1,69 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit discount' : 'New discount' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="disc-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Coupon code</mat-label>
+      <input matInput formControlName="couponCode" placeholder="e.g. WELCOME20" />
+      @if (form.controls.couponCode.hasError('required') && form.controls.couponCode.touched) {
+        <mat-error>Coupon code is required</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="disc-form__row">
+      <mat-form-field appearance="outline">
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="discountType">
+          @for (t of types; track t) {
+            <mat-option [value]="t">{{ t === 'percentage' ? 'Percentage' : 'Fixed amount' }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Value</mat-label>
+        <input matInput type="number" formControlName="discountValue" step="0.01" min="0" />
+        <span matTextSuffix>{{ form.controls.discountType.value === 'percentage' ? '%' : '$' }}</span>
+        @if (form.controls.discountValue.hasError('required') && form.controls.discountValue.touched) {
+          <mat-error>Value is required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="disc-form__row">
+      <mat-form-field appearance="outline">
+        <mat-label>Start date</mat-label>
+        <input matInput type="date" formControlName="startDate" />
+        @if (form.controls.startDate.hasError('required') && form.controls.startDate.touched) {
+          <mat-error>Start date is required</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>End date</mat-label>
+        <input matInput type="date" formControlName="endDate" />
+        @if (form.controls.endDate.hasError('required') && form.controls.endDate.touched) {
+          <mat-error>End date is required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Max uses</mat-label>
+      <input matInput type="number" formControlName="maxUses" min="0" placeholder="Leave empty for unlimited" />
+    </mat-form-field>
+
+    <mat-checkbox formControlName="isActive">Active</mat-checkbox>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" [disabled]="saving()" (click)="submit()">
+    @if (saving()) {
+      <mat-progress-spinner diameter="20" mode="indeterminate" />
+    } @else {
+      <span>{{ isEdit ? 'Save' : 'Create' }}</span>
+    }
+  </button>
+</mat-dialog-actions>

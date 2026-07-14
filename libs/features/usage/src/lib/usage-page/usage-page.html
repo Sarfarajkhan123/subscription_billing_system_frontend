@@ -1,0 +1,86 @@
+<section class="usage">
+  <header class="usage__head">
+    <div>
+      <h1>Usage</h1>
+      <p>Track consumption for each subscription.</p>
+    </div>
+
+    @if (subscriptions().length > 0) {
+      <mat-form-field appearance="outline" class="usage__picker">
+        <mat-label>Subscription</mat-label>
+        <mat-select [formControl]="selected">
+          @for (sub of subscriptions(); track sub.subscriptionId) {
+            <mat-option [value]="sub.subscriptionId">
+              {{ sub.serviceName }} — {{ sub.planName }}
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    }
+  </header>
+
+  @if (subscriptions().length === 0) {
+    <div class="usage__state usage__state--empty">
+      <mat-icon>data_usage</mat-icon>
+      <span>No subscriptions to show usage for.</span>
+    </div>
+  } @else if (loading() && usage().length === 0) {
+    <div class="usage__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading usage…</span>
+    </div>
+  } @else if (error()) {
+    <div class="usage__state usage__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button type="button" (click)="retry()">Retry</button>
+    </div>
+  } @else if (usage().length === 0) {
+    <div class="usage__state usage__state--empty">
+      <mat-icon>inbox</mat-icon>
+      <span>No usage recorded for this subscription yet.</span>
+    </div>
+  } @else {
+    <!-- Current usage summary -->
+    <div class="usage__cards">
+      <mat-card class="usage__card" appearance="outlined">
+        <span class="usage__card-label">Total API calls</span>
+        <span class="usage__card-value">{{ totalApiCalls() | number }}</span>
+      </mat-card>
+      <mat-card class="usage__card" appearance="outlined">
+        <span class="usage__card-label">Active users (latest)</span>
+        <span class="usage__card-value">{{ latestActiveUsers() | number }}</span>
+      </mat-card>
+      <mat-card class="usage__card" appearance="outlined">
+        <span class="usage__card-label">Storage (latest)</span>
+        <span class="usage__card-value">{{ latestStorage() | number: '1.0-2' }} GB</span>
+      </mat-card>
+      <mat-card class="usage__card usage__card--accent" appearance="outlined">
+        <span class="usage__card-label">Total overage</span>
+        <span class="usage__card-value">{{ totalOverage() | number: '1.2-2' }}</span>
+      </mat-card>
+    </div>
+
+    <!-- Usage chart -->
+    <mat-card class="usage__chart-card" appearance="outlined">
+      <h2 class="usage__chart-title">API calls over time</h2>
+      <div class="usage__chart">
+        <ngx-charts-line-chart
+          [results]="chartData()"
+          [scheme]="colorScheme"
+          [xAxis]="true"
+          [yAxis]="true"
+          [autoScale]="true"
+          [roundDomains]="true"
+          [timeline]="false"
+        />
+      </div>
+    </mat-card>
+
+    <!-- Usage history table -->
+    <div>
+      <h2 class="usage__table-title">History</h2>
+      <app-ui-table [columns]="columns" [rows]="usage()" emptyMessage="No usage records." />
+    </div>
+  }
+</section>

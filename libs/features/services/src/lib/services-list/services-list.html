@@ -1,0 +1,83 @@
+<section class="services">
+  <header class="services__head">
+    <div>
+      <h1>Services</h1>
+      <p>Manage the SaaS service catalog and their plans.</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="add()">
+      <mat-icon>add</mat-icon>
+      New service
+    </button>
+  </header>
+
+  @if (loading() && services().length === 0) {
+    <div class="services__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading services…</span>
+    </div>
+  } @else if (error() && services().length === 0) {
+    <div class="services__state services__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else if (services().length === 0) {
+    <div class="services__state services__state--empty">
+      <mat-icon>cloud_off</mat-icon>
+      <span>No services in the catalog yet.</span>
+    </div>
+  } @else {
+    <div class="services__grid">
+      @for (svc of services(); track svc.serviceId) {
+        <mat-card class="services__card" appearance="outlined">
+          <div class="services__card-head">
+            <div class="services__card-titles">
+              <h3 class="services__name">{{ svc.name }}</h3>
+              @if (svc.category) {
+                <span class="services__category">{{ svc.category }}</span>
+              }
+            </div>
+            @if (svc.isActive) {
+              <span class="services__badge services__badge--active">Active</span>
+            } @else {
+              <span class="services__badge services__badge--inactive">Inactive</span>
+            }
+          </div>
+
+          <div class="services__card-body">
+            <p class="services__desc">{{ svc.description || 'No description provided.' }}</p>
+          </div>
+
+          <mat-card-actions class="services__card-actions">
+            <div>
+              <button
+                mat-icon-button
+                matTooltip="Edit"
+                aria-label="Edit service"
+                (click)="edit(svc)"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                color="warn"
+                matTooltip="Delete"
+                aria-label="Delete service"
+                [disabled]="busyId() === svc.serviceId"
+                (click)="remove(svc)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+            <a mat-button color="primary" [routerLink]="[svc.serviceId]">
+              View plans
+              <mat-icon iconPositionEnd>chevron_right</mat-icon>
+            </a>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

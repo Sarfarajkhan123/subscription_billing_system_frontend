@@ -1,0 +1,25 @@
+{
+  "name": "feature-discounts",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/features/discounts/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": [
+    "scope:feature"
+  ],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": [
+        "{workspaceRoot}/coverage/{projectRoot}"
+      ],
+      "options": {
+        "jestConfig": "libs/features/discounts/jest.config.ts",
+        "tsConfig": "libs/features/discounts/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

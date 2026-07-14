@@ -1,0 +1,75 @@
+<h2 mat-dialog-title>Choose a plan</h2>
+
+<mat-dialog-content>
+  <div class="subscribe__coupon-row">
+    <mat-form-field appearance="outline" class="subscribe__coupon">
+      <mat-label>Coupon code (optional)</mat-label>
+      <input
+        matInput
+        [formControl]="coupon"
+        placeholder="e.g. WELCOME20"
+        (keyup.enter)="applyCoupon()"
+      />
+      <mat-icon matSuffix>local_offer</mat-icon>
+    </mat-form-field>
+    <button
+      mat-stroked-button
+      type="button"
+      class="subscribe__apply"
+      [disabled]="couponState() === 'validating' || !coupon.value.trim()"
+      (click)="applyCoupon()"
+    >
+      @if (couponState() === 'validating') {
+        <mat-progress-spinner diameter="18" mode="indeterminate" />
+      } @else {
+        <span>Apply</span>
+      }
+    </button>
+  </div>
+
+  @switch (couponState()) {
+    @case ('valid') {
+      <div class="subscribe__coupon-msg subscribe__coupon-msg--ok" role="status">
+        <mat-icon>check_circle</mat-icon>
+        <span>Coupon applied — {{ discountLabel() }}.</span>
+      </div>
+    }
+    @case ('invalid') {
+      <div class="subscribe__coupon-msg subscribe__coupon-msg--bad" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>Invalid or expired coupon.</span>
+      </div>
+    }
+  }
+
+  @if (loading() && plans().length === 0) {
+    <div class="subscribe__state" role="status">
+      <mat-progress-spinner diameter="36" mode="indeterminate" />
+      <span>Loading plans…</span>
+    </div>
+  } @else if (error() && plans().length === 0) {
+    <div class="subscribe__state subscribe__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">Retry</button>
+    </div>
+  } @else {
+    <div class="subscribe__grid">
+      @for (plan of plans(); track plan.planId) {
+        <div class="subscribe__item">
+          <span class="subscribe__service">{{ plan.service.name }}</span>
+          <app-plan-card
+            [plan]="plan"
+            [subscribable]="true"
+            [subscribing]="subscribingPlanId() === plan.planId"
+            (subscribe)="subscribe($event)"
+          />
+        </div>
+      }
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>
+</mat-dialog-actions>

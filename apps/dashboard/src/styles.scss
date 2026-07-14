@@ -1,1 +1,64 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+// ---------------------------------------------------------------------------
+// Angular Material 20 theme (light). Uses the modern `mat.theme()` API which
+// emits CSS system variables (--mat-sys-*) consumed across components/styles.
+// ---------------------------------------------------------------------------
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+// Material Symbols / Icons font is loaded in index.html.
+
+// --- Base resets ------------------------------------------------------------
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: #f5f7fb;
+  color: rgba(0, 0, 0, 0.87);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+// --- Toast (snackbar) variants ---------------------------------------------
+.toast--success {
+  --mdc-snackbar-container-color: #1b5e20;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #a5d6a7;
+}
+
+.toast--error {
+  --mdc-snackbar-container-color: #b71c1c;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffcdd2;
+}
+
+.toast--info {
+  --mdc-snackbar-container-color: #0d47a1;
+  --mdc-snackbar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #90caf9;
+}
+
+// --- Utility ----------------------------------------------------------------
+.mat-mdc-card {
+  border-radius: 14px !important;
+}

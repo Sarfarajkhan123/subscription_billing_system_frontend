@@ -1,0 +1,77 @@
+<section class="methods">
+  <a mat-button routerLink="/payments" class="methods__back">
+    <mat-icon>arrow_back</mat-icon> Back to payments
+  </a>
+
+  <header class="methods__head">
+    <div>
+      <h1>Payment methods</h1>
+      <p>Your saved cards and UPI.</p>
+    </div>
+    <button
+      mat-flat-button
+      color="primary"
+      disabled
+      matTooltip="Adding methods is pending the backend request DTO"
+    >
+      <mat-icon>add</mat-icon>
+      Add method
+    </button>
+  </header>
+
+  <div class="methods__pending">
+    <mat-icon>info</mat-icon>
+    <span>Adding, editing and setting a default method are pending the backend request DTO.</span>
+  </div>
+
+  @if (loading() && methods().length === 0) {
+    <div class="methods__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading…</span>
+    </div>
+  } @else if (error() && methods().length === 0) {
+    <div class="methods__state methods__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else if (methods().length === 0) {
+    <div class="methods__state methods__state--empty">
+      <mat-icon>credit_card_off</mat-icon>
+      <span>No payment methods yet.</span>
+    </div>
+  } @else {
+    <div class="methods__grid">
+      @for (m of methods(); track m.methodId) {
+        <mat-card class="methods__card" appearance="outlined">
+          <div class="methods__card-head">
+            <mat-icon class="methods__icon">
+              {{ m.paymentType === 'upi' ? 'account_balance' : 'credit_card' }}
+            </mat-icon>
+            @if (m.isDefault) {
+              <app-status-badge status="Default" tone="success" />
+            }
+          </div>
+
+          <div class="methods__label">{{ label(m) }}</div>
+          <div class="methods__type">{{ m.paymentType }}</div>
+
+          <div class="methods__actions">
+            <button
+              mat-icon-button
+              color="warn"
+              matTooltip="Remove"
+              aria-label="Remove"
+              [disabled]="busyId() === m.methodId"
+              (click)="remove(m)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

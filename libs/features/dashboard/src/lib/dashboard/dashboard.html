@@ -1,0 +1,47 @@
+<section class="dashboard">
+  <header class="dashboard__welcome">
+    <h1>Welcome back, {{ user()?.firstName }}</h1>
+    <p>Here's what you have access to.</p>
+  </header>
+
+  <div class="dashboard__grid">
+    @for (tile of tiles; track tile.route) {
+      <a class="dashboard__tile" [routerLink]="tile.route">
+        <mat-card class="dashboard__tile-card" appearance="outlined">
+          <mat-icon class="dashboard__tile-icon">{{ tile.icon }}</mat-icon>
+          <span class="dashboard__tile-label">{{ tile.label }}</span>
+        </mat-card>
+      </a>
+    } @empty {
+      <p class="dashboard__empty">No modules available for your role.</p>
+    }
+  </div>
+
+  <!-- Overview: Backend Pending (GET /api/dashboard shape not yet confirmed) -->
+  <div class="dashboard__overview">
+    <div class="dashboard__overview-head">
+      <h2>Overview</h2>
+      <span class="dashboard__pending-chip">
+        <mat-icon>cloud_off</mat-icon> Backend pending
+      </span>
+    </div>
+
+    <div class="dashboard__metrics">
+      @for (label of metricPlaceholders; track label) {
+        <mat-card class="dashboard__metric" appearance="outlined">
+          <span class="dashboard__metric-label">{{ label }}</span>
+          <span class="dashboard__metric-value">—</span>
+        </mat-card>
+      }
+    </div>
+
+    <mat-card class="dashboard__note" appearance="outlined">
+      <mat-icon>insights</mat-icon>
+      <span>
+        Live metrics &amp; the revenue chart appear here once the backend
+        <code>GET /api/dashboard</code> endpoint and its response DTO are
+        available. No dashboard data is mocked or invented.
+      </span>
+    </mat-card>
+  </div>
+</section>

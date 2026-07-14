@@ -1,0 +1,14 @@
+// Register page styles — shares the auth layout with login.
+@use '../auth-shared';
+
+// Two-column row (first name / last name) that collapses on narrow screens.
+.auth-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  @media (max-width: 480px) {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

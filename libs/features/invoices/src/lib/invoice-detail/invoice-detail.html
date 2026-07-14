@@ -1,0 +1,64 @@
+<section class="invoice">
+  <a mat-button routerLink="/invoices" class="invoice__back">
+    <mat-icon>arrow_back</mat-icon> Back to invoices
+  </a>
+
+  @if (loading()) {
+    <div class="invoice__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading invoice…</span>
+    </div>
+  } @else if (error()) {
+    <div class="invoice__state invoice__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="load()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else if (invoice(); as inv) {
+    <mat-card class="invoice__card" appearance="outlined">
+      <div class="invoice__head">
+        <div>
+          <span class="invoice__brand">Invoice</span>
+          <h1 class="invoice__number">{{ inv.invoiceNumber }}</h1>
+        </div>
+        <div class="invoice__head-right">
+          <app-status-badge [status]="inv.status" />
+          <button mat-flat-button color="primary" (click)="downloadPdf()">
+            <mat-icon>download</mat-icon> Download PDF
+          </button>
+        </div>
+      </div>
+
+      <dl class="invoice__meta">
+        <div><dt>Issued</dt><dd>{{ inv.issuedAt | date: 'medium' }}</dd></div>
+        <div><dt>Due date</dt><dd>{{ inv.dueDate | date: 'mediumDate' }}</dd></div>
+        <div>
+          <dt>Billing period</dt>
+          <dd>{{ inv.periodStart | date: 'mediumDate' }} — {{ inv.periodEnd | date: 'mediumDate' }}</dd>
+        </div>
+        <div><dt>Subscription</dt><dd>#{{ inv.subscriptionId }}</dd></div>
+      </dl>
+
+      <div class="invoice__lines">
+        <div class="invoice__line">
+          <span>Base amount</span>
+          <span>{{ inv.baseAmount | currency }}</span>
+        </div>
+        <div class="invoice__line">
+          <span>Discount</span>
+          <span>-{{ inv.discountAmount | currency }}</span>
+        </div>
+        <div class="invoice__line">
+          <span>Tax</span>
+          <span>{{ inv.taxAmount | currency }}</span>
+        </div>
+        <div class="invoice__line invoice__line--total">
+          <span>Total</span>
+          <span>{{ inv.totalAmount | currency }}</span>
+        </div>
+      </div>
+    </mat-card>
+  }
+</section>

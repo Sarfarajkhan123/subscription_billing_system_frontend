@@ -1,0 +1,99 @@
+:host {
+  display: block;
+}
+
+.usage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0;
+      color: rgba(0, 0, 0, 0.55);
+    }
+  }
+
+  &__picker {
+    min-width: 260px;
+  }
+
+  &__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 16px;
+  }
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px;
+    border-radius: 14px;
+
+    &--accent {
+      background: var(--mat-sys-primary-container, #e3e7ff);
+    }
+  }
+
+  &__card-label {
+    font-size: 0.75rem;
+    color: rgba(0, 0, 0, 0.55);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  &__card-value {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  &__chart-card {
+    border-radius: 14px;
+    padding: 18px;
+  }
+
+  &__chart-title,
+  &__table-title {
+    margin: 0 0 12px;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  &__chart {
+    height: 300px;
+    width: 100%;
+  }
+
+  &__state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 48px 24px;
+    color: rgba(0, 0, 0, 0.6);
+
+    &--error {
+      color: #b71c1c;
+    }
+
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+    }
+  }
+}

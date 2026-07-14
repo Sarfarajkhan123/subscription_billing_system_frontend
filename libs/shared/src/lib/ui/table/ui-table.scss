@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+.ui-table__scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+
+.ui-table {
+  width: 100%;
+
+  th {
+    font-weight: 600;
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    background: #fafbfc;
+  }
+
+  td {
+    font-size: 0.9rem;
+  }
+
+  &__row--clickable {
+    cursor: pointer;
+    transition: background 0.12s ease;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.03);
+    }
+  }
+}
+
+.ui-table__empty {
+  padding: 40px 16px;
+  text-align: center;
+  color: rgba(0, 0, 0, 0.5);
+  font-size: 0.9rem;
+}

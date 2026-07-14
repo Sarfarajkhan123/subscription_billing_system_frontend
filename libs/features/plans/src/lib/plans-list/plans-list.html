@@ -1,0 +1,47 @@
+<section class="plans">
+  <header class="plans__head">
+    <div>
+      <h1>Plans</h1>
+      <p>Manage subscription plans across every service.</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="add()">
+      <mat-icon>add</mat-icon>
+      New plan
+    </button>
+  </header>
+
+  @if (loading() && plans().length === 0) {
+    <div class="plans__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading plans…</span>
+    </div>
+  } @else if (error() && plans().length === 0) {
+    <div class="plans__state plans__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else if (plans().length === 0) {
+    <div class="plans__state plans__state--empty">
+      <mat-icon>inbox</mat-icon>
+      <span>No plans defined yet.</span>
+    </div>
+  } @else {
+    <div class="plans__grid">
+      @for (plan of plans(); track plan.planId) {
+        <div class="plans__item">
+          <span class="plans__service">{{ plan.service.name }}</span>
+          <app-plan-card
+            [plan]="plan"
+            [manageable]="true"
+            [managing]="busyId() === plan.planId"
+            (edit)="edit(plan)"
+            (remove)="remove(plan)"
+          />
+        </div>
+      }
+    </div>
+  }
+</section>

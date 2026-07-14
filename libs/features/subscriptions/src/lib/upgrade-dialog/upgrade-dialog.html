@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>Upgrade {{ data.subscription.planName }}</h2>
+
+<mat-dialog-content>
+  @if (loading()) {
+    <div class="upgrade__state" role="status">
+      <mat-progress-spinner diameter="36" mode="indeterminate" />
+      <span>Loading plans…</span>
+    </div>
+  } @else if (error()) {
+    <div class="upgrade__state upgrade__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="load()">Retry</button>
+    </div>
+  } @else if (plans().length === 0) {
+    <div class="upgrade__state upgrade__state--empty">
+      <mat-icon>inbox</mat-icon>
+      <span>No other plans are available for this service.</span>
+    </div>
+  } @else {
+    <div class="upgrade__grid">
+      @for (plan of plans(); track plan.planId) {
+        <app-plan-card
+          [plan]="plan"
+          [subscribable]="true"
+          [subscribing]="upgradingPlanId() === plan.planId"
+          ctaLabel="Switch to this plan"
+          (subscribe)="upgrade($event)"
+        />
+      }
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>
+</mat-dialog-actions>

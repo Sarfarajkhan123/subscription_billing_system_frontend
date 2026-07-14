@@ -1,0 +1,98 @@
+<h2 mat-dialog-title>{{ isEdit ? 'Edit plan' : 'New plan' }}</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="plan-form">
+    @if (showServicePicker) {
+      <mat-form-field appearance="outline">
+        <mat-label>Service</mat-label>
+        <mat-select formControlName="serviceId">
+          @for (svc of services(); track svc.serviceId) {
+            <mat-option [value]="svc.serviceId">{{ svc.name }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.serviceId.hasError('required') && form.controls.serviceId.touched) {
+          <mat-error>Select a service</mat-error>
+        }
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Plan name</mat-label>
+      <input matInput formControlName="planName" placeholder="e.g. CloudStore Pro" />
+      @if (form.controls.planName.hasError('required') && form.controls.planName.touched) {
+        <mat-error>Plan name is required</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="plan-form__row">
+      <mat-form-field appearance="outline">
+        <mat-label>Tier</mat-label>
+        <mat-select formControlName="planTier">
+          @for (t of tiers; track t) {
+            <mat-option [value]="t">{{ t }}</mat-option>
+          }
+        </mat-select>
+        @if (isEdit) { <mat-hint>Set at creation only</mat-hint> }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Pricing model</mat-label>
+        <mat-select formControlName="pricingType">
+          @for (pt of pricingTypes; track pt) {
+            <mat-option [value]="pt">{{ pt }}</mat-option>
+          }
+        </mat-select>
+        @if (isEdit) { <mat-hint>Set at creation only</mat-hint> }
+      </mat-form-field>
+    </div>
+
+    <div class="plan-form__row">
+      <mat-form-field appearance="outline">
+        <mat-label>Base price</mat-label>
+        <span matTextPrefix>$&nbsp;</span>
+        <input matInput type="number" formControlName="basePrice" step="0.01" placeholder="e.g. 29" />
+        <mat-hint>Leave empty for usage-based / custom</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Billing cycle</mat-label>
+        <mat-select formControlName="billingCycle">
+          @for (c of cycles; track c) {
+            <mat-option [value]="c">{{ c }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="plan-form__row">
+      <mat-form-field appearance="outline">
+        <mat-label>Trial days</mat-label>
+        <input matInput type="number" formControlName="trialDays" min="0" />
+        @if (isEdit) { <mat-hint>Set at creation only</mat-hint> }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Usage limit</mat-label>
+        <input matInput type="number" formControlName="usageLimit" min="0" placeholder="Optional" />
+      </mat-form-field>
+    </div>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Features</mat-label>
+      <textarea matInput formControlName="features" rows="3" placeholder="One per line"></textarea>
+    </mat-form-field>
+
+    <mat-checkbox formControlName="isActive">Active</mat-checkbox>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" [disabled]="saving()" (click)="submit()">
+    @if (saving()) {
+      <mat-progress-spinner diameter="20" mode="indeterminate" />
+    } @else {
+      <span>{{ isEdit ? 'Save' : 'Create' }}</span>
+    }
+  </button>
+</mat-dialog-actions>

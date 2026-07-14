@@ -1,0 +1,25 @@
+{
+  "name": "feature-profile",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/features/profile/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": [
+    "scope:feature"
+  ],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": [
+        "{workspaceRoot}/coverage/{projectRoot}"
+      ],
+      "options": {
+        "jestConfig": "libs/features/profile/jest.config.ts",
+        "tsConfig": "libs/features/profile/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

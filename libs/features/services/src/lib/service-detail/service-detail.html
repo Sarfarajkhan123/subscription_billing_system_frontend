@@ -1,0 +1,61 @@
+<section class="detail">
+  <a mat-button routerLink="/services" class="detail__back">
+    <mat-icon>arrow_back</mat-icon> Back to services
+  </a>
+
+  @if (loading()) {
+    <div class="detail__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading service…</span>
+    </div>
+  } @else if (error()) {
+    <div class="detail__state detail__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="load()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else if (service(); as svc) {
+    <header class="detail__head">
+      <div class="detail__title-row">
+        <h1>{{ svc.name }}</h1>
+        @if (svc.isActive) {
+          <span class="detail__badge detail__badge--active">Active</span>
+        } @else {
+          <span class="detail__badge detail__badge--inactive">Inactive</span>
+        }
+      </div>
+      @if (svc.category) {
+        <span class="detail__category">{{ svc.category }}</span>
+      }
+      <p class="detail__desc">{{ svc.description || 'No description provided.' }}</p>
+    </header>
+
+    <div class="detail__plans-head">
+      <h2 class="detail__plans-title">Plans</h2>
+      <button mat-flat-button color="primary" (click)="addPlan()">
+        <mat-icon>add</mat-icon>
+        Add plan
+      </button>
+    </div>
+    @if (plans().length === 0) {
+      <div class="detail__state detail__state--empty">
+        <mat-icon>inbox</mat-icon>
+        <span>No plans yet. Add the first one.</span>
+      </div>
+    } @else {
+      <div class="detail__plans">
+        @for (plan of plans(); track plan.planId) {
+          <app-plan-card
+            [plan]="plan"
+            [manageable]="true"
+            [managing]="busyId() === plan.planId"
+            (edit)="editPlan(plan)"
+            (remove)="removePlan(plan)"
+          />
+        }
+      </div>
+    }
+  }
+</section>

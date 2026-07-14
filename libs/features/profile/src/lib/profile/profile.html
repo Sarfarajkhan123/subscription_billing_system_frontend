@@ -1,0 +1,115 @@
+<section class="profile">
+  <header class="profile__head">
+    <h1>My Profile</h1>
+    <p>Manage your company and contact details.</p>
+  </header>
+
+  @if (loading() && !profile()) {
+    <!-- Loading state -->
+    <div class="profile__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading your profile…</span>
+    </div>
+  } @else if (loadError() && !profile()) {
+    <!-- Error state -->
+    <div class="profile__state profile__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ loadError() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon>
+        Retry
+      </button>
+    </div>
+  } @else if (profile(); as p) {
+    <div class="profile__grid">
+      <!-- Editable details -->
+      <mat-card class="profile__card" appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Details</mat-card-title>
+          <mat-card-subtitle>Update your account information</mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <form [formGroup]="form" (ngSubmit)="save()" class="profile__form">
+            <mat-form-field appearance="outline">
+              <mat-label>Company name</mat-label>
+              <input matInput formControlName="companyName" />
+              @if (form.controls.companyName.hasError('required') && form.controls.companyName.touched) {
+                <mat-error>Company name is required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Contact person</mat-label>
+              <input matInput formControlName="contactPerson" />
+              @if (form.controls.contactPerson.hasError('required') && form.controls.contactPerson.touched) {
+                <mat-error>Contact person is required</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="email" />
+              @if (form.controls.email.hasError('required') && form.controls.email.touched) {
+                <mat-error>Email is required</mat-error>
+              }
+              @if (form.controls.email.hasError('email') && form.controls.email.touched) {
+                <mat-error>Enter a valid email address</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Phone</mat-label>
+              <input matInput formControlName="phone" />
+              @if (form.controls.phone.hasError('required') && form.controls.phone.touched) {
+                <mat-error>Phone is required</mat-error>
+              }
+              @if (form.controls.phone.hasError('pattern') && form.controls.phone.touched) {
+                <mat-error>Enter a valid phone number</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="profile__form-full">
+              <mat-label>Address</mat-label>
+              <textarea matInput formControlName="address" rows="2"></textarea>
+            </mat-form-field>
+
+            <div class="profile__actions">
+              <button
+                mat-flat-button
+                color="primary"
+                type="submit"
+                [disabled]="saving() || form.pristine || form.invalid"
+              >
+                @if (saving()) {
+                  <mat-progress-spinner diameter="20" mode="indeterminate" />
+                } @else {
+                  <span>Save changes</span>
+                }
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Read-only account summary -->
+      <mat-card class="profile__card profile__summary" appearance="outlined">
+        <mat-card-header>
+          <mat-card-title>Account</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="profile__meta">
+            <dt>Customer ID</dt>
+            <dd>#{{ p.customerId }}</dd>
+            <dt>Status</dt>
+            <dd>
+              <span class="profile__badge">{{ p.status }}</span>
+            </dd>
+            <dt>Member since</dt>
+            <dd>{{ p.createdAt | date: 'mediumDate' }}</dd>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+</section>

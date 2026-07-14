@@ -1,0 +1,71 @@
+.trial__summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.trial__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.trial__label {
+  color: rgba(0, 0, 0, 0.55);
+  font-size: 0.875rem;
+}
+
+.trial__value {
+  font-weight: 600;
+}
+
+.trial__meters-title {
+  margin: 16px 0 8px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.trial__meters {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.trial__meter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.trial__meter-name {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.trial__meter-count {
+  font-size: 0.82rem;
+  color: rgba(0, 0, 0, 0.6);
+}
+
+.trial__meter-free {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: #1b5e20;
+}
+
+.trial__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  color: rgba(0, 0, 0, 0.6);
+
+  &--error {
+    color: #b71c1c;
+  }
+}

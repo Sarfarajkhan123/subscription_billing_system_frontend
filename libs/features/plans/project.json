@@ -1,0 +1,25 @@
+{
+  "name": "feature-plans",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/features/plans/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": [
+    "scope:feature"
+  ],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": [
+        "{workspaceRoot}/coverage/{projectRoot}"
+      ],
+      "options": {
+        "jestConfig": "libs/features/plans/jest.config.ts",
+        "tsConfig": "libs/features/plans/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

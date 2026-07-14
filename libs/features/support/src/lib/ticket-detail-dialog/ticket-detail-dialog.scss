@@ -1,0 +1,44 @@
+.td__title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.td__subject {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.td__badges {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.td__desc {
+  margin: 0 0 16px;
+  color: rgba(0, 0, 0, 0.75);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.td__meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 0;
+
+  dt {
+    color: rgba(0, 0, 0, 0.5);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  dd {
+    margin: 2px 0 0;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+}

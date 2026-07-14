@@ -1,0 +1,46 @@
+<mat-toolbar class="header">
+  <button
+    type="button"
+    mat-icon-button
+    class="header__menu-btn"
+    aria-label="Toggle navigation"
+    (click)="onToggle()"
+  >
+    <mat-icon>menu</mat-icon>
+  </button>
+
+  <div class="header__brand">
+    <mat-icon class="header__brand-icon">subscriptions</mat-icon>
+    <span class="header__brand-name">Subscript</span>
+  </div>
+
+  <span class="header__spacer"></span>
+
+  @if (user(); as u) {
+    <button
+      type="button"
+      mat-button
+      class="header__user"
+      [matMenuTriggerFor]="userMenu"
+      aria-label="Open user menu"
+    >
+      <span class="header__avatar" aria-hidden="true">{{ initial() }}</span>
+      <span class="header__user-meta">
+        <span class="header__user-name">{{ u.firstName }}</span>
+        <span class="header__user-role">{{ roleLabel(u.role) }}</span>
+      </span>
+      <mat-icon class="header__caret">arrow_drop_down</mat-icon>
+    </button>
+
+    <mat-menu #userMenu="matMenu" xPosition="before">
+      <div class="header__menu-head" mat-menu-item disabled>
+        <div class="header__menu-name">{{ u.firstName }}</div>
+        <div class="header__menu-email">{{ u.email }}</div>
+      </div>
+      <button mat-menu-item type="button" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </button>
+    </mat-menu>
+  }
+</mat-toolbar>

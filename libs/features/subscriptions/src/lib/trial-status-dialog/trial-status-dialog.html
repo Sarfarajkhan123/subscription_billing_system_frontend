@@ -1,0 +1,61 @@
+<h2 mat-dialog-title>Trial status</h2>
+
+<mat-dialog-content>
+  @if (loading()) {
+    <div class="trial__state" role="status">
+      <mat-progress-spinner diameter="36" mode="indeterminate" />
+      <span>Loading…</span>
+    </div>
+  } @else if (error()) {
+    <div class="trial__state trial__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="load()">Retry</button>
+    </div>
+  } @else if (trial(); as t) {
+    <div class="trial__summary">
+      <div class="trial__row">
+        <span class="trial__label">Status</span>
+        <app-status-badge [status]="t.status" />
+      </div>
+      <div class="trial__row">
+        <span class="trial__label">Days remaining</span>
+        <span class="trial__value">
+          {{ t.isTrialActive ? (t.daysRemaining + ' day' + (t.daysRemaining === 1 ? '' : 's')) : '—' }}
+        </span>
+      </div>
+      <div class="trial__row">
+        <span class="trial__label">Trial ends</span>
+        <span class="trial__value">
+          {{ t.trialEndDate ? (t.trialEndDate | date: 'mediumDate') : '—' }}
+        </span>
+      </div>
+    </div>
+
+    @if (t.meterUsage.length > 0) {
+      <h3 class="trial__meters-title">Usage</h3>
+      <div class="trial__meters">
+        @for (m of t.meterUsage; track m.meterId) {
+          <div class="trial__meter">
+            <div class="trial__meter-head">
+              <span class="trial__meter-name">{{ m.meterName }}</span>
+              <span class="trial__meter-count">
+                {{ m.usageConsumed }}{{ m.maxLimit ? ' / ' + m.maxLimit : '' }} {{ m.unit }}
+              </span>
+            </div>
+            @if (usagePercent(m.usageConsumed, m.maxLimit); as pct) {
+              <mat-progress-bar mode="determinate" [value]="pct" />
+            }
+            @if (m.freeUnits !== null) {
+              <span class="trial__meter-free">{{ m.freeUnits }} {{ m.unit }} free</span>
+            }
+          </div>
+        }
+      </div>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>
+</mat-dialog-actions>

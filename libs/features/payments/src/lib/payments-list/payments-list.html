@@ -1,0 +1,39 @@
+<section class="payments">
+  <header class="payments__head">
+    <div>
+      <h1>Payments</h1>
+      <p>Your payment history.</p>
+    </div>
+    <div class="payments__head-actions">
+      <a mat-stroked-button routerLink="methods">
+        <mat-icon>credit_card</mat-icon>
+        Payment methods
+      </a>
+      <button mat-flat-button color="primary" (click)="payInvoice()">
+        <mat-icon>payments</mat-icon>
+        Pay an invoice
+      </button>
+    </div>
+  </header>
+
+  @if (loading() && rows().length === 0) {
+    <div class="payments__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading payments…</span>
+    </div>
+  } @else if (error() && rows().length === 0) {
+    <div class="payments__state payments__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else {
+    <app-ui-table
+      [columns]="columns"
+      [rows]="rows()"
+      emptyMessage="No payments yet."
+    />
+  }
+</section>

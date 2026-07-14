@@ -1,0 +1,36 @@
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  &__container {
+    flex: 1 1 auto;
+    background: #f5f7fb;
+  }
+
+  &__sidenav {
+    width: 256px;
+    border-right: 1px solid rgba(0, 0, 0, 0.08);
+    background: #ffffff;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  &__main {
+    flex: 1 1 auto;
+    padding: 24px;
+
+    @media (max-width: 600px) {
+      padding: 16px;
+    }
+  }
+}

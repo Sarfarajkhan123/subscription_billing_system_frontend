@@ -1,0 +1,29 @@
+<section class="invoices">
+  <header class="invoices__head">
+    <h1>Invoices</h1>
+    <p>Your billing history.</p>
+  </header>
+
+  @if (loading() && rows().length === 0) {
+    <div class="invoices__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading invoices…</span>
+    </div>
+  } @else if (error() && rows().length === 0) {
+    <div class="invoices__state invoices__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else {
+    <app-ui-table
+      [columns]="columns"
+      [rows]="rows()"
+      [clickable]="true"
+      emptyMessage="No invoices yet."
+      (rowClick)="open($event)"
+    />
+  }
+</section>

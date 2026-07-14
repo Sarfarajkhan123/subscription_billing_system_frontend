@@ -1,0 +1,78 @@
+<mat-card class="plan-card" appearance="outlined">
+  <div class="plan-card__top">
+    <span class="plan-card__tier plan-card__tier--{{ plan().planTier }}">
+      {{ plan().planTier }}
+    </span>
+    <span class="plan-card__top-right">
+      @if (!plan().isActive) {
+        <span class="plan-card__inactive">Inactive</span>
+      }
+      @if (manageable()) {
+        <button
+          mat-icon-button
+          class="plan-card__manage"
+          matTooltip="Edit"
+          aria-label="Edit plan"
+          (click)="edit.emit()"
+        >
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          class="plan-card__manage"
+          color="warn"
+          matTooltip="Delete"
+          aria-label="Delete plan"
+          [disabled]="managing()"
+          (click)="remove.emit()"
+        >
+          <mat-icon>delete</mat-icon>
+        </button>
+      }
+    </span>
+  </div>
+
+  <h3 class="plan-card__name">{{ plan().planName }}</h3>
+
+  <div class="plan-card__price">
+    @if (plan().pricingType === 'usage_based') {
+      <span class="plan-card__amount">Usage-based</span>
+    } @else if (plan().basePrice !== null) {
+      <span class="plan-card__amount">{{ plan().basePrice | currency }}</span>
+      <span class="plan-card__cycle">/ {{ plan().billingCycle }}</span>
+    } @else {
+      <span class="plan-card__amount">Custom</span>
+    }
+  </div>
+
+  @if (plan().trialDays > 0) {
+    <div class="plan-card__trial">
+      <mat-icon>schedule</mat-icon>
+      <span>{{ plan().trialDays }}-day free trial</span>
+    </div>
+  }
+
+  @if (features().length > 0) {
+    <ul class="plan-card__features">
+      @for (f of features(); track f) {
+        <li><mat-icon>check</mat-icon><span>{{ f }}</span></li>
+      }
+    </ul>
+  }
+
+  @if (plan().usageLimit !== null) {
+    <p class="plan-card__limit">Usage limit: {{ plan().usageLimit }}</p>
+  }
+
+  @if (subscribable()) {
+    <button
+      mat-flat-button
+      color="primary"
+      class="plan-card__cta"
+      [disabled]="subscribing() || !plan().isActive"
+      (click)="onSubscribe()"
+    >
+      {{ ctaLabel() }}
+    </button>
+  }
+</mat-card>

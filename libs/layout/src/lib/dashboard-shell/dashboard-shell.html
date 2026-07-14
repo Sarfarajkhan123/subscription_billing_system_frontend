@@ -1,0 +1,21 @@
+<div class="shell">
+  <app-header (toggleMenu)="toggle()" />
+
+  <mat-sidenav-container class="shell__container" autosize>
+    <mat-sidenav
+      class="shell__sidenav"
+      [mode]="sidenavMode()"
+      [opened]="sidenavOpened()"
+      [disableClose]="!isHandset()"
+    >
+      <app-sidebar (navigate)="onNavigated()" />
+    </mat-sidenav>
+
+    <mat-sidenav-content class="shell__content">
+      <main class="shell__main">
+        <router-outlet />
+      </main>
+      <app-footer />
+    </mat-sidenav-content>
+  </mat-sidenav-container>
+</div>

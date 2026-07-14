@@ -1,0 +1,100 @@
+<section class="subs">
+  <header class="subs__head">
+    <div>
+      <h1>My Subscriptions</h1>
+      <p>Manage your active plans, trials and renewals.</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="openSubscribe()">
+      <mat-icon>add</mat-icon>
+      New subscription
+    </button>
+  </header>
+
+  @if (loading() && subscriptions().length === 0) {
+    <div class="subs__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading subscriptions…</span>
+    </div>
+  } @else if (error() && subscriptions().length === 0) {
+    <div class="subs__state subs__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else if (subscriptions().length === 0) {
+    <div class="subs__state subs__state--empty">
+      <mat-icon>subscriptions</mat-icon>
+      <span>You have no subscriptions yet.</span>
+      <button mat-flat-button color="primary" (click)="openSubscribe()">
+        Browse plans
+      </button>
+    </div>
+  } @else {
+    <div class="subs__grid">
+      @for (sub of subscriptions(); track sub.subscriptionId) {
+        <mat-card class="subs__card" appearance="outlined">
+          <div class="subs__card-head">
+            <div>
+              <span class="subs__service">{{ sub.serviceName }}</span>
+              <h3 class="subs__plan">{{ sub.planName }}</h3>
+            </div>
+            <app-status-badge [status]="sub.status" />
+          </div>
+
+          <div class="subs__price">
+            <span class="subs__amount">{{ sub.basePrice | currency }}</span>
+            <span class="subs__cycle">/ {{ sub.billingCycle }}</span>
+          </div>
+
+          <dl class="subs__meta">
+            <div>
+              <dt>Started</dt>
+              <dd>{{ sub.startDate | date: 'mediumDate' }}</dd>
+            </div>
+            @if (sub.status === 'trial' && sub.trialEndDate) {
+              <div>
+                <dt>Trial ends</dt>
+                <dd>{{ sub.trialEndDate | date: 'mediumDate' }}</dd>
+              </div>
+            } @else if (sub.renewalDate) {
+              <div>
+                <dt>Renews</dt>
+                <dd>{{ sub.renewalDate | date: 'mediumDate' }}</dd>
+              </div>
+            }
+          </dl>
+
+          @if (sub.apiKey) {
+            <div class="subs__apikey">
+              <mat-icon>vpn_key</mat-icon>
+              <code>{{ sub.apiKey }}</code>
+            </div>
+          }
+
+          <div class="subs__actions">
+            @if (sub.status === 'trial') {
+              <button mat-stroked-button (click)="openTrialStatus(sub)">
+                <mat-icon>schedule</mat-icon> Trial status
+              </button>
+            }
+            @if (isCancellable(sub)) {
+              <button mat-stroked-button (click)="openUpgrade(sub)">
+                <mat-icon>upgrade</mat-icon> Upgrade
+              </button>
+              <button
+                mat-stroked-button
+                color="warn"
+                [disabled]="cancellingId() === sub.subscriptionId"
+                (click)="cancel(sub)"
+              >
+                <mat-icon>cancel</mat-icon> Cancel
+              </button>
+            }
+          </div>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

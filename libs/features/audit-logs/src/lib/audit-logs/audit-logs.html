@@ -1,0 +1,59 @@
+<section class="logs">
+  <header class="logs__head">
+    <div>
+      <h1>Audit Logs</h1>
+      <p>System activity, newest first.</p>
+    </div>
+  </header>
+
+  @if (loading() && filtered().length === 0) {
+    <div class="logs__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading logs…</span>
+    </div>
+  } @else if (error()) {
+    <div class="logs__state logs__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else {
+    <div class="logs__filters">
+      <mat-form-field appearance="outline" class="logs__search">
+        <mat-label>Search</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input
+          matInput
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+          placeholder="User, action, entity, description…"
+        />
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="logs__action">
+        <mat-label>Action</mat-label>
+        <mat-select
+          [value]="actionFilter()"
+          (selectionChange)="actionFilter.set($event.value)"
+        >
+          <mat-option value="">All actions</mat-option>
+          @for (a of actions(); track a) {
+            <mat-option [value]="a">{{ a }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <button mat-button (click)="clearFilters()">Clear</button>
+
+      <span class="logs__count">{{ filtered().length }} of {{ rows().length }}</span>
+    </div>
+
+    <app-ui-table
+      [columns]="columns"
+      [rows]="filtered()"
+      emptyMessage="No logs match your filters."
+    />
+  }
+</section>

@@ -1,0 +1,35 @@
+<section class="employees">
+  <header class="employees__head">
+    <div>
+      <h1>Employees</h1>
+      <p>Manage users, roles and access.</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="add()">
+      <mat-icon>person_add</mat-icon>
+      Add employee
+    </button>
+  </header>
+
+  @if (loading() && rows().length === 0) {
+    <div class="employees__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading users…</span>
+    </div>
+  } @else if (error() && rows().length === 0) {
+    <div class="employees__state employees__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else {
+    <app-ui-table
+      [columns]="columns"
+      [rows]="rows()"
+      [actions]="actions"
+      emptyMessage="No users found."
+      (action)="onAction($event)"
+    />
+  }
+</section>

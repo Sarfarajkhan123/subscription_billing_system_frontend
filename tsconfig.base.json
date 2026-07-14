@@ -10,11 +10,69 @@
     "importHelpers": true,
     "target": "es2015",
     "module": "esnext",
-    "lib": ["es2020", "dom"],
+    "lib": [
+      "es2020",
+      "dom"
+    ],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
-    "paths": {}
+    "paths": {
+      "@subscript-frontend/core": [
+        "libs/core/src/index.ts"
+      ],
+      "@subscript-frontend/shared": [
+        "libs/shared/src/index.ts"
+      ],
+      "@subscript-frontend/layout": [
+        "libs/layout/src/index.ts"
+      ],
+      "@subscript-frontend/feature-auth": [
+        "libs/features/auth/src/index.ts"
+      ],
+      "@subscript-frontend/feature-dashboard": [
+        "libs/features/dashboard/src/index.ts"
+      ],
+      "@subscript-frontend/feature-profile": [
+        "libs/features/profile/src/index.ts"
+      ],
+      "@subscript-frontend/feature-services": [
+        "libs/features/services/src/index.ts"
+      ],
+      "@subscript-frontend/feature-plans": [
+        "libs/features/plans/src/index.ts"
+      ],
+      "@subscript-frontend/feature-subscriptions": [
+        "libs/features/subscriptions/src/index.ts"
+      ],
+      "@subscript-frontend/feature-invoices": [
+        "libs/features/invoices/src/index.ts"
+      ],
+      "@subscript-frontend/feature-payments": [
+        "libs/features/payments/src/index.ts"
+      ],
+      "@subscript-frontend/feature-usage": [
+        "libs/features/usage/src/index.ts"
+      ],
+      "@subscript-frontend/feature-audit-logs": [
+        "libs/features/audit-logs/src/index.ts"
+      ],
+      "@subscript-frontend/feature-employees": [
+        "libs/features/employees/src/index.ts"
+      ],
+      "@subscript-frontend/feature-support": [
+        "libs/features/support/src/index.ts"
+      ],
+      "@subscript-frontend/feature-reports": [
+        "libs/features/reports/src/index.ts"
+      ],
+      "@subscript-frontend/feature-discounts": [
+        "libs/features/discounts/src/index.ts"
+      ]
+    }
   },
-  "exclude": ["node_modules", "tmp"]
+  "exclude": [
+    "node_modules",
+    "tmp"
+  ]
 }

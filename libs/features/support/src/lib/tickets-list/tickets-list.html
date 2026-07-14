@@ -1,0 +1,35 @@
+<section class="tickets">
+  <header class="tickets__head">
+    <div>
+      <h1>Support Tickets</h1>
+      <p>Your support requests.</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="create()">
+      <mat-icon>add</mat-icon>
+      New ticket
+    </button>
+  </header>
+
+  @if (loading() && rows().length === 0) {
+    <div class="tickets__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading tickets…</span>
+    </div>
+  } @else if (error() && rows().length === 0) {
+    <div class="tickets__state tickets__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else {
+    <app-ui-table
+      [columns]="columns"
+      [rows]="rows()"
+      [clickable]="true"
+      emptyMessage="No tickets yet. Create one to get help."
+      (rowClick)="open($event)"
+    />
+  }
+</section>

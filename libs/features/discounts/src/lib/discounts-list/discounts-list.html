@@ -1,0 +1,35 @@
+<section class="discounts">
+  <header class="discounts__head">
+    <div>
+      <h1>Discounts</h1>
+      <p>Promotional coupons and pricing.</p>
+    </div>
+    <button mat-flat-button color="primary" (click)="add()">
+      <mat-icon>add</mat-icon>
+      New discount
+    </button>
+  </header>
+
+  @if (loading() && rows().length === 0) {
+    <div class="discounts__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading discounts…</span>
+    </div>
+  } @else if (error() && rows().length === 0) {
+    <div class="discounts__state discounts__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else {
+    <app-ui-table
+      [columns]="columns"
+      [rows]="rows()"
+      [actions]="actions"
+      emptyMessage="No discounts yet. Create one to run a promotion."
+      (action)="onAction($event)"
+    />
+  }
+</section>

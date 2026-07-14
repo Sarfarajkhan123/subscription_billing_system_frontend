@@ -1,0 +1,26 @@
+.pay__form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 8px;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.pay__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  color: rgba(0, 0, 0, 0.6);
+
+  &--empty mat-icon {
+    color: #1b5e20;
+    font-size: 32px;
+    width: 32px;
+    height: 32px;
+  }
+}

@@ -1,0 +1,62 @@
+:host {
+  display: block;
+}
+
+.logs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__head {
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0;
+      color: rgba(0, 0, 0, 0.55);
+    }
+  }
+
+  &__filters {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__search {
+    flex: 1 1 280px;
+  }
+
+  &__action {
+    min-width: 200px;
+  }
+
+  &__count {
+    color: rgba(0, 0, 0, 0.5);
+    font-size: 0.85rem;
+    margin-left: auto;
+  }
+
+  &__state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 48px 24px;
+    color: rgba(0, 0, 0, 0.6);
+
+    &--error {
+      color: #b71c1c;
+    }
+
+    mat-icon {
+      font-size: 32px;
+      width: 32px;
+      height: 32px;
+    }
+  }
+}
