@@ -79,7 +79,16 @@ export class SubscriptionsList {
   }
 
   openSubscribe(): void {
-    this.dialog.open(SubscribeDialog, { width: '760px', autoFocus: false });
+    const customerId = this.customerId();
+    if (customerId == null) {
+      this.toast.error('Your profile is still loading — please try again in a moment.');
+      return;
+    }
+    this.dialog.open(SubscribeDialog, {
+      width: '760px',
+      autoFocus: false,
+      data: { customerId },
+    });
   }
 
   openUpgrade(sub: SubscriptionResponse): void {

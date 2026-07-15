@@ -1,7 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogModule,
+  MatDialogRef,
+} from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -43,6 +47,8 @@ export class SubscribeDialog {
   private readonly discounts = inject(DiscountService);
   private readonly ref = inject(MatDialogRef<SubscribeDialog>);
   private readonly toast = inject(ToastService);
+  /** customerId resolved by the parent list (from GET /customers/me). */
+  private readonly data = inject<{ customerId: number }>(MAT_DIALOG_DATA);
 
   readonly plans = this.plansService.plans;
   readonly loading = this.plansService.loading;
@@ -105,7 +111,7 @@ export class SubscribeDialog {
   subscribe(planId: number): void {
     this.subscribingPlanId.set(planId);
     this.subs
-      .subscribe({ planId, couponCode: this.coupon.value.trim() })
+      .subscribe(this.data.customerId, planId, this.coupon.value)
       .subscribe({
         next: () => {
           this.subscribingPlanId.set(null);

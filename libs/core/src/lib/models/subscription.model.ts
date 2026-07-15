@@ -68,6 +68,10 @@ export interface SubscriptionResponse {
   /** LocalDate; next renewal date. */
   renewalDate: string;
   apiKey: string;
+  /** Discount applied at subscribe time (0 when no coupon). Present on subscribe. */
+  discountAmount?: number;
+  /** Final amount charged after discount (basePrice − discountAmount). */
+  finalAmount?: number;
 }
 
 /*

@@ -1,11 +1,17 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { InvoiceResponse, InvoiceService } from '@subscript-frontend/core';
+import { AuthService, InvoiceResponse, InvoiceService } from '@subscript-frontend/core';
 import { StatusBadge, ToastService } from '@subscript-frontend/shared';
 import { buildInvoicePrintHtml } from './invoice-print';
 
@@ -36,11 +42,24 @@ import { buildInvoicePrintHtml } from './invoice-print';
 export class InvoiceDetail {
   private readonly route = inject(ActivatedRoute);
   private readonly invoices = inject(InvoiceService);
+  private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
 
   readonly invoice = signal<InvoiceResponse | null>(null);
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
+  readonly marking = signal(false);
+
+  /** Finance / IT Admin can mark an unpaid invoice as paid. */
+  readonly canMarkPaid = computed(() => {
+    const role = this.auth.role();
+    const inv = this.invoice();
+    return (
+      (role === 'finance' || role === 'it_admin') &&
+      !!inv &&
+      inv.status !== 'paid'
+    );
+  });
 
   constructor() {
     this.load();
@@ -63,6 +82,25 @@ export class InvoiceDetail {
       error: () => {
         this.loading.set(false);
         this.error.set('Could not load this invoice.');
+      },
+    });
+  }
+
+  markPaid(): void {
+    const inv = this.invoice();
+    if (!inv) {
+      return;
+    }
+    this.marking.set(true);
+    this.invoices.markPaid(inv.invoiceId).subscribe({
+      next: (updated) => {
+        this.invoice.set(updated);
+        this.marking.set(false);
+        this.toast.success('Invoice marked as paid.');
+      },
+      error: () => {
+        this.marking.set(false);
+        this.toast.error('Could not mark the invoice as paid. Please try again.');
       },
     });
   }

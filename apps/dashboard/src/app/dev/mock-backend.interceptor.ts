@@ -92,7 +92,18 @@ export const mockBackendInterceptor: HttpInterceptorFn = (req, next) => {
   // MODULES INTEGRATED WITH THE REAL SPRING BOOT BACKEND (:8083).
   // Requests under these path prefixes bypass the mock and hit the real API.
   // Add a prefix here as each module is connected; remove it to restore mocks.
-  const LIVE_API_PREFIXES = ['/auth', '/services', '/plans', '/admin/users'];
+  const LIVE_API_PREFIXES = [
+    '/auth',
+    '/services',
+    '/plans',
+    '/admin/users',
+    '/customers/me',
+    '/subscriptions',
+    '/discounts/validate',
+    '/usage',
+    '/invoices',
+    '/dashboard',
+  ];
   if (LIVE_API_PREFIXES.some((p) => path === p || path.startsWith(p + '/'))) {
     return next(req);
   }

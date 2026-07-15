@@ -2,11 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { APP_ENVIRONMENT } from '../config/app-environment';
-import {
-  SubscribeRequest,
-  SubscriptionResponse,
-  TrialStatusResponse,
-} from '../models';
+import { SubscriptionResponse, TrialStatusResponse } from '../models';
 
 /**
  * Owns subscription HTTP + the current customer's subscription list state.
@@ -52,12 +48,24 @@ export class SubscriptionService {
   }
 
   /**
-   * POST /api/subscriptions — subscribe to a plan. The backend derives the
-   * customerId from the JWT, so only SubscribeRequest is sent.
+   * POST /api/subscriptions?customerId&planId&couponCode — subscribe to a plan.
+   * The backend binds customerId/planId/couponCode as query params (couponCode is
+   * optional). Ownership is enforced server-side from the JWT.
    */
-  subscribe(payload: SubscribeRequest): Observable<SubscriptionResponse> {
+  subscribe(
+    customerId: number,
+    planId: number,
+    couponCode?: string,
+  ): Observable<SubscriptionResponse> {
+    let params = new HttpParams()
+      .set('customerId', customerId)
+      .set('planId', planId);
+    const code = couponCode?.trim();
+    if (code) {
+      params = params.set('couponCode', code);
+    }
     return this.http
-      .post<SubscriptionResponse>(this.baseUrl, payload)
+      .post<SubscriptionResponse>(this.baseUrl, null, { params })
       .pipe(tap((created) => this.upsert(created)));
   }
 

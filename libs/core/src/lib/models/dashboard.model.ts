@@ -1,7 +1,23 @@
 /**
- * Dashboard DTOs — mirrored from FinanceDashboardResponse.java.
+ * Dashboard DTOs — mirrored from the backend `wrapper.response` package.
  * Related to GET /api/dashboard.
  */
+
+/** Overview metrics. (DashboardResponse.java) — GET /api/dashboard. */
+export interface DashboardResponse {
+  /** Monthly Recurring Revenue. BigDecimal -> number. */
+  mrr: number;
+  /** Annual Recurring Revenue (mrr * 12). */
+  arr: number;
+  activeSubscriptions: number;
+  totalCustomers: number;
+  /** Sum of paid invoices' total. */
+  revenue: number;
+  paidInvoices: number;
+  pendingInvoices: number;
+  /** Sum of successful payments. */
+  payments: number;
+}
 
 /**
  * Finance dashboard metrics. (FinanceDashboardResponse.java)

@@ -22,6 +22,7 @@ export * from './lib/services/employee.service';
 export * from './lib/services/support-ticket.service';
 export * from './lib/services/reports.service';
 export * from './lib/services/discount.service';
+export * from './lib/services/dashboard.service';
 
 // Interceptors
 export * from './lib/interceptors/jwt.interceptor';

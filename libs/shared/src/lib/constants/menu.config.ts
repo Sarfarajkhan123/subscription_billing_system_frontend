@@ -33,6 +33,7 @@ export const MENU_ITEMS: readonly MenuItem[] = [
   { label: 'Discounts',       icon: 'local_offer',    route: '/discounts',    roles: ['product', 'it_admin'] },
   { label: 'Subscriptions',   icon: 'subscriptions',  route: '/subscriptions', roles: ['customer', 'support', 'it_admin'] },
   { label: 'Usage',           icon: 'data_usage',     route: '/usage',        roles: ['customer', 'product', 'it_admin'] },
+  { label: 'Usage Simulator', icon: 'bolt',           route: '/usage-simulator', roles: ['customer'] },
   { label: 'Invoices',        icon: 'receipt_long',   route: '/invoices',     roles: ['customer', 'finance', 'support', 'it_admin'] },
   { label: 'Payments',        icon: 'payments',       route: '/payments',     roles: ['customer', 'finance', 'it_admin'] },
   { label: 'Support Tickets', icon: 'support_agent',  route: '/support',      roles: ['customer', 'support', 'it_admin'] },

@@ -91,6 +91,14 @@ export const appRoutes: Route[] = [
           ),
       },
       {
+        path: 'usage-simulator',
+        canActivate: [roleGuard('customer')],
+        loadChildren: () =>
+          import('@subscript-frontend/feature-usage').then(
+            (m) => m.usageSimulatorRoutes,
+          ),
+      },
+      {
         path: 'support',
         canActivate: [roleGuard('customer', 'support', 'it_admin')],
         loadChildren: () =>

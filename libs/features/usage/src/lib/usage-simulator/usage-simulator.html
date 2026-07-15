@@ -1,0 +1,87 @@
+<section class="sim">
+  <header class="sim__head">
+    <h1>Usage Simulator</h1>
+    <p>Generate real traffic against the backend. Every value below is loaded live from MySQL.</p>
+  </header>
+
+  <mat-card class="sim__panel" appearance="outlined">
+    <mat-form-field appearance="outline" class="sim__select">
+      <mat-label>Subscription</mat-label>
+      <mat-select [formControl]="selected">
+        @for (s of subscriptions(); track s.subscriptionId) {
+          <mat-option [value]="s.subscriptionId">{{ subLabel(s) }}</mat-option>
+        } @empty {
+          <mat-option [disabled]="true">No subscriptions available</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (selected.value != null) {
+      <div class="sim__controls">
+        <button mat-flat-button color="primary" [disabled]="busy() || running()" (click)="generate(10)">Generate 10</button>
+        <button mat-flat-button color="primary" [disabled]="busy() || running()" (click)="generate(100)">Generate 100</button>
+        <button mat-flat-button color="primary" [disabled]="busy() || running()" (click)="generate(1000)">Generate 1000</button>
+
+        @if (!running()) {
+          <button mat-stroked-button color="primary" [disabled]="busy()" (click)="start()">
+            <mat-icon>play_arrow</mat-icon> Start Continuous Traffic
+          </button>
+        } @else {
+          <button mat-stroked-button color="warn" (click)="stop()">
+            <mat-icon>stop</mat-icon> Stop Simulation
+          </button>
+        }
+
+        <button mat-stroked-button color="warn" [disabled]="busy()" (click)="reset()">
+          <mat-icon>restart_alt</mat-icon> Reset Demo
+        </button>
+
+        @if (running()) {
+          <span class="sim__live"><mat-spinner diameter="18" /> Generating traffic…</span>
+        }
+      </div>
+    } @else {
+      <p class="sim__hint">Select a subscription to begin.</p>
+    }
+  </mat-card>
+
+  @if (selected.value != null && summary(); as m) {
+    @if (m.hasMeter) {
+      <p class="sim__meter">
+        Meter: <strong>{{ m.meterName }}</strong> ({{ m.unit }}) ·
+        free units {{ m.freeUnits | number }} · {{ m.pricePerUnit | currency: 'USD':'symbol':'1.2-4' }}/unit
+      </p>
+      <div class="sim__metrics">
+        <mat-card class="sim__metric" appearance="outlined">
+          <span class="sim__metric-label">Usage limit</span>
+          <span class="sim__metric-value">{{ m.usageLimit != null ? (m.usageLimit | number) : '—' }}</span>
+        </mat-card>
+        <mat-card class="sim__metric" appearance="outlined">
+          <span class="sim__metric-label">Current usage</span>
+          <span class="sim__metric-value">{{ m.currentUsage | number }}</span>
+        </mat-card>
+        <mat-card class="sim__metric" appearance="outlined">
+          <span class="sim__metric-label">Remaining</span>
+          <span class="sim__metric-value">{{ m.remaining | number }}</span>
+        </mat-card>
+        <mat-card class="sim__metric" appearance="outlined">
+          <span class="sim__metric-label">Usage %</span>
+          <span class="sim__metric-value">{{ m.usagePercent | number: '1.0-1' }}%</span>
+        </mat-card>
+        <mat-card class="sim__metric" appearance="outlined">
+          <span class="sim__metric-label">Overage</span>
+          <span class="sim__metric-value">{{ m.overage | currency }}</span>
+        </mat-card>
+      </div>
+    } @else {
+      <mat-card class="sim__note" appearance="outlined">
+        <mat-icon>info</mat-icon>
+        <span>
+          No meter is configured for this subscription's plan, so usage limits and
+          overage can't be shown. Usage is still recorded
+          ({{ m.currentUsage | number }} calls).
+        </span>
+      </mat-card>
+    }
+  }
+</section>

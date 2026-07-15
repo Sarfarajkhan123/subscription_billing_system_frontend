@@ -17,31 +17,59 @@
     }
   </div>
 
-  <!-- Overview: Backend Pending (GET /api/dashboard shape not yet confirmed) -->
-  <div class="dashboard__overview">
-    <div class="dashboard__overview-head">
-      <h2>Overview</h2>
-      <span class="dashboard__pending-chip">
-        <mat-icon>cloud_off</mat-icon> Backend pending
-      </span>
-    </div>
+  <!-- Overview metrics: Finance / IT Admin only, live from GET /api/dashboard -->
+  @if (showMetrics) {
+    <div class="dashboard__overview">
+      <div class="dashboard__overview-head">
+        <h2>Overview</h2>
+      </div>
 
-    <div class="dashboard__metrics">
-      @for (label of metricPlaceholders; track label) {
-        <mat-card class="dashboard__metric" appearance="outlined">
-          <span class="dashboard__metric-label">{{ label }}</span>
-          <span class="dashboard__metric-value">—</span>
+      @if (loading()) {
+        <div class="dashboard__loading">
+          <mat-spinner diameter="32" />
+        </div>
+      } @else if (error()) {
+        <mat-card class="dashboard__note" appearance="outlined">
+          <mat-icon>error_outline</mat-icon>
+          <span>{{ error() }}</span>
+          <button mat-stroked-button (click)="retry()">Retry</button>
         </mat-card>
+      } @else if (metrics(); as m) {
+        <div class="dashboard__metrics">
+          <mat-card class="dashboard__metric" appearance="outlined">
+            <span class="dashboard__metric-label">MRR</span>
+            <span class="dashboard__metric-value">{{ m.mrr | currency }}</span>
+          </mat-card>
+          <mat-card class="dashboard__metric" appearance="outlined">
+            <span class="dashboard__metric-label">ARR</span>
+            <span class="dashboard__metric-value">{{ m.arr | currency }}</span>
+          </mat-card>
+          <mat-card class="dashboard__metric" appearance="outlined">
+            <span class="dashboard__metric-label">Active subscriptions</span>
+            <span class="dashboard__metric-value">{{ m.activeSubscriptions | number }}</span>
+          </mat-card>
+          <mat-card class="dashboard__metric" appearance="outlined">
+            <span class="dashboard__metric-label">Total customers</span>
+            <span class="dashboard__metric-value">{{ m.totalCustomers | number }}</span>
+          </mat-card>
+          <mat-card class="dashboard__metric" appearance="outlined">
+            <span class="dashboard__metric-label">Revenue</span>
+            <span class="dashboard__metric-value">{{ m.revenue | currency }}</span>
+          </mat-card>
+          <mat-card class="dashboard__metric" appearance="outlined">
+            <span class="dashboard__metric-label">Paid invoices</span>
+            <span class="dashboard__metric-value">{{ m.paidInvoices | number }}</span>
+          </mat-card>
+          <mat-card class="dashboard__metric" appearance="outlined">
+            <span class="dashboard__metric-label">Pending invoices</span>
+            <span class="dashboard__metric-value">{{ m.pendingInvoices | number }}</span>
+          </mat-card>
+          <mat-card class="dashboard__metric" appearance="outlined">
+            <span class="dashboard__metric-label">Payments</span>
+            <span class="dashboard__metric-value">{{ m.payments | currency }}</span>
+          </mat-card>
+        </div>
       }
     </div>
-
-    <mat-card class="dashboard__note" appearance="outlined">
-      <mat-icon>insights</mat-icon>
-      <span>
-        Live metrics &amp; the revenue chart appear here once the backend
-        <code>GET /api/dashboard</code> endpoint and its response DTO are
-        available. No dashboard data is mocked or invented.
-      </span>
-    </mat-card>
-  </div>
+  }
 </section>

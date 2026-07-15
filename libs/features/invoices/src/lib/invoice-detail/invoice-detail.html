@@ -25,7 +25,18 @@
         </div>
         <div class="invoice__head-right">
           <app-status-badge [status]="inv.status" />
-          <button mat-flat-button color="primary" (click)="downloadPdf()">
+          @if (canMarkPaid()) {
+            <button
+              mat-flat-button
+              color="primary"
+              [disabled]="marking()"
+              (click)="markPaid()"
+            >
+              <mat-icon>check_circle</mat-icon>
+              {{ marking() ? 'Marking…' : 'Mark as Paid' }}
+            </button>
+          }
+          <button mat-stroked-button (click)="downloadPdf()">
             <mat-icon>download</mat-icon> Download PDF
           </button>
         </div>
