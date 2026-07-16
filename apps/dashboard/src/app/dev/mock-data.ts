@@ -369,44 +369,35 @@ export function mockUsage(subscriptionId: number): UsageDataResponse[] {
   }));
 }
 
-/** GET /api/tickets/customer/{id} (mutated in the interceptor). */
-const TICKET_CUSTOMER = { customerId: 5001, companyName: 'Acme Innovations Ltd.', contactPerson: 'Jordan Rivera', email: 'jordan@acme.io' };
-const TICKET_AGENT = { userId: 1003, firstName: 'Sam', lastName: 'Support', email: 'support@demo.io', role: 'support' as const };
+/** Support tickets (mutated in the interceptor). Real backend: /api/support/tickets. */
 export const MOCK_TICKETS: SupportTicket[] = [
   {
-    ticketId: 4001, ticketNumber: 'TKT-2026-0041', customer: TICKET_CUSTOMER,
+    ticketId: 4001, customerId: 5001,
     subject: 'Invoice amount looks incorrect', description: 'My latest invoice seems higher than my plan price.',
-    category: 'billing', priority: 'high', status: 'open', assignedTo: null,
-    createdAt: '2026-07-11T10:12:00', resolvedAt: null,
+    status: 'OPEN', createdAt: '2026-07-11T10:12:00', updatedAt: '2026-07-11T10:12:00',
   },
   {
-    ticketId: 4002, ticketNumber: 'TKT-2026-0038', customer: TICKET_CUSTOMER,
+    ticketId: 4002, customerId: 5001,
     subject: 'How do I upgrade my plan?', description: 'I want to move from Basic to Pro.',
-    category: 'subscription', priority: 'medium', status: 'in_progress', assignedTo: TICKET_AGENT,
-    createdAt: '2026-07-08T14:30:00', resolvedAt: null,
+    status: 'IN_PROGRESS', createdAt: '2026-07-08T14:30:00', updatedAt: '2026-07-09T09:00:00',
   },
   {
-    ticketId: 4003, ticketNumber: 'TKT-2026-0031', customer: TICKET_CUSTOMER,
+    ticketId: 4003, customerId: 5001,
     subject: 'API key not working', description: 'Getting 401 with my new key.',
-    category: 'technical', priority: 'urgent', status: 'resolved', assignedTo: TICKET_AGENT,
-    createdAt: '2026-07-02T09:05:00', resolvedAt: '2026-07-03T11:00:00',
+    status: 'RESOLVED', createdAt: '2026-07-02T09:05:00', updatedAt: '2026-07-03T11:00:00',
   },
 ];
 
-/** POST /api/tickets — build a SupportTicket from the create request. */
+/** POST — build a SupportTicket from the create request. */
 export function ticketFromRequest(req: CreateTicketRequest, ticketId: number): SupportTicket {
   return {
     ticketId,
-    ticketNumber: 'TKT-2026-' + String(ticketId).padStart(4, '0'),
-    customer: TICKET_CUSTOMER,
+    customerId: 5001,
     subject: req.subject,
     description: req.description,
-    category: req.category,
-    priority: req.priority,
-    status: 'open',
-    assignedTo: null,
+    status: 'OPEN',
     createdAt: '2026-07-12T10:00:00',
-    resolvedAt: null,
+    updatedAt: '2026-07-12T10:00:00',
   };
 }
 

@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { CustomerService, SupportTicketService } from '@subscript-frontend/core';
+import { AuthService, SupportTicketService } from '@subscript-frontend/core';
 import { TableColumn, UiTable } from '@subscript-frontend/shared';
 import { TicketCreateDialog } from '../ticket-create-dialog/ticket-create-dialog';
 import { TicketDetailDialog } from '../ticket-detail-dialog/ticket-detail-dialog';
@@ -11,17 +11,15 @@ import { TicketDetailDialog } from '../ticket-detail-dialog/ticket-detail-dialog
 /** Flattened row for the table. */
 interface TicketRow {
   ticketId: number;
-  ticketNumber: string;
   subject: string;
-  category: string;
-  priority: string;
   status: string;
   createdAt: string;
 }
 
 /**
- * Support Tickets — the customer's tickets with create + resolve/close actions.
- * Gated to customer / support / it_admin. Uses /api/tickets.
+ * Support Tickets. A CUSTOMER sees only their OWN tickets and can create one;
+ * SUPPORT / IT_ADMIN see ALL tickets and can update status. Route is gated to
+ * customer / support / it_admin (Finance & Product have no menu, route, or API).
  */
 @Component({
   selector: 'app-tickets-list',
@@ -31,20 +29,22 @@ interface TicketRow {
   styleUrl: './tickets-list.scss',
 })
 export class TicketsList {
-  private readonly customers = inject(CustomerService);
   private readonly service = inject(SupportTicketService);
+  private readonly auth = inject(AuthService);
   private readonly dialog = inject(MatDialog);
 
-  private readonly customerId = signal<number | null>(null);
+  /** SUPPORT / IT_ADMIN manage all tickets; CUSTOMER only their own. */
+  readonly isStaff = computed(
+    () => this.auth.role() === 'support' || this.auth.role() === 'it_admin',
+  );
+  readonly canCreate = computed(() => this.auth.role() === 'customer');
 
   readonly loading = this.service.loading;
   readonly error = this.service.error;
 
   readonly columns: TableColumn<TicketRow>[] = [
-    { key: 'ticketNumber', header: 'Ticket' },
+    { key: 'ticketId', header: 'Ticket #' },
     { key: 'subject', header: 'Subject' },
-    { key: 'category', header: 'Category', type: 'badge' },
-    { key: 'priority', header: 'Priority', type: 'badge' },
     { key: 'status', header: 'Status', type: 'badge' },
     { key: 'createdAt', header: 'Created', type: 'date' },
   ];
@@ -52,45 +52,33 @@ export class TicketsList {
   readonly rows = computed<TicketRow[]>(() =>
     this.service.tickets().map((t) => ({
       ticketId: t.ticketId,
-      ticketNumber: t.ticketNumber,
       subject: t.subject,
-      category: t.category,
-      priority: t.priority,
       status: t.status,
       createdAt: t.createdAt,
     })),
   );
 
   constructor() {
-    this.customers.loadMe();
-    effect(() => {
-      const profile = this.customers.profile();
-      if (profile && this.customerId() !== profile.customerId) {
-        this.customerId.set(profile.customerId);
-        this.service.loadByCustomer(profile.customerId);
-      }
-    });
+    this.reload();
+  }
+
+  private reload(): void {
+    if (this.isStaff()) {
+      this.service.loadAll();
+    } else {
+      this.service.loadMine();
+    }
   }
 
   retry(): void {
-    const id = this.customerId();
-    if (id) {
-      this.service.loadByCustomer(id);
-    } else {
-      this.customers.loadMe();
-    }
+    this.reload();
   }
 
   create(): void {
-    const id = this.customerId();
-    if (id == null) {
+    if (!this.canCreate()) {
       return;
     }
-    this.dialog.open(TicketCreateDialog, {
-      width: '520px',
-      autoFocus: false,
-      data: { customerId: id },
-    });
+    this.dialog.open(TicketCreateDialog, { width: '520px', autoFocus: false });
   }
 
   open(row: TicketRow): void {
@@ -99,7 +87,7 @@ export class TicketsList {
       this.dialog.open(TicketDetailDialog, {
         width: '560px',
         autoFocus: false,
-        data: { ticket },
+        data: { ticket, canManage: this.isStaff() },
       });
     }
   }

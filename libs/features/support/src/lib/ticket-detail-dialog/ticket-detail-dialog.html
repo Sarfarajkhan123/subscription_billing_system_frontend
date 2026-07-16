@@ -1,16 +1,11 @@
 @if (ticket(); as t) {
   <h2 mat-dialog-title class="td__title">
-    <span>{{ t.ticketNumber }}</span>
+    <span>Ticket #{{ t.ticketId }}</span>
     <app-status-badge [status]="t.status" />
   </h2>
 
   <mat-dialog-content>
     <h3 class="td__subject">{{ t.subject }}</h3>
-
-    <div class="td__badges">
-      <app-status-badge [status]="t.category" tone="neutral" />
-      <app-status-badge [status]="t.priority" />
-    </div>
 
     @if (t.description) {
       <p class="td__desc">{{ t.description }}</p>
@@ -21,32 +16,29 @@
         <dt>Created</dt>
         <dd>{{ t.createdAt | date: 'medium' }}</dd>
       </div>
-      @if (t.resolvedAt) {
-        <div>
-          <dt>Resolved</dt>
-          <dd>{{ t.resolvedAt | date: 'medium' }}</dd>
-        </div>
-      }
       <div>
-        <dt>Assigned to</dt>
-        <dd>
-          {{ t.assignedTo ? (t.assignedTo.firstName + ' ' + t.assignedTo.lastName) : 'Unassigned' }}
-        </dd>
+        <dt>Last updated</dt>
+        <dd>{{ t.updatedAt | date: 'medium' }}</dd>
       </div>
     </dl>
+
+    @if (canManage) {
+      <div class="td__status-actions">
+        <span class="td__status-label">Set status:</span>
+        @for (s of statuses; track s) {
+          <button
+            mat-stroked-button
+            [disabled]="busy() || s === t.status"
+            (click)="updateStatus(s)"
+          >
+            {{ s }}
+          </button>
+        }
+      </div>
+    }
   </mat-dialog-content>
 
   <mat-dialog-actions align="end">
-    <button mat-button mat-dialog-close>Close dialog</button>
-    @if (canResolve()) {
-      <button mat-stroked-button color="primary" [disabled]="busy()" (click)="resolve()">
-        <mat-icon>check_circle</mat-icon> Resolve
-      </button>
-    }
-    @if (canClose()) {
-      <button mat-flat-button color="warn" [disabled]="busy()" (click)="close()">
-        <mat-icon>cancel</mat-icon> Close ticket
-      </button>
-    }
+    <button mat-button mat-dialog-close>Close</button>
   </mat-dialog-actions>
 }

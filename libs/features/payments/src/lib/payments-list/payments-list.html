@@ -9,10 +9,12 @@
         <mat-icon>credit_card</mat-icon>
         Payment methods
       </a>
-      <button mat-flat-button color="primary" (click)="payInvoice()">
-        <mat-icon>payments</mat-icon>
-        Pay an invoice
-      </button>
+      @if (canPay()) {
+        <button mat-flat-button color="primary" (click)="payInvoice()">
+          <mat-icon>payments</mat-icon>
+          Pay an invoice
+        </button>
+      }
     </div>
   </header>
 

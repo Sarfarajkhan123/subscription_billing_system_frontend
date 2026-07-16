@@ -1,10 +1,18 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import {
+  AuthService,
   CustomerService,
   PaymentResponse,
   PaymentService,
@@ -26,9 +34,14 @@ import { PayInvoiceDialog } from '../pay-invoice-dialog/pay-invoice-dialog';
 export class PaymentsList {
   private readonly customers = inject(CustomerService);
   private readonly payments = inject(PaymentService);
+  private readonly auth = inject(AuthService);
   private readonly dialog = inject(MatDialog);
 
   private readonly customerId = signal<number | null>(null);
+  /** Finance / IT Admin see ALL payments; customers see only their own. */
+  private readonly isStaff = computed(
+    () => this.auth.role() === 'finance' || this.auth.role() === 'it_admin',
+  );
 
   readonly rows = this.payments.payments;
   readonly loading = this.payments.loading;
@@ -44,17 +57,29 @@ export class PaymentsList {
   ];
 
   constructor() {
-    this.customers.loadMe();
-    effect(() => {
-      const profile = this.customers.profile();
-      if (profile && this.customerId() !== profile.customerId) {
-        this.customerId.set(profile.customerId);
-        this.payments.loadByCustomer(profile.customerId);
-      }
-    });
+    if (this.isStaff()) {
+      // Finance / IT Admin: all payments, no customer profile needed.
+      this.payments.loadAll();
+    } else {
+      this.customers.loadMe();
+      effect(() => {
+        const profile = this.customers.profile();
+        if (profile && this.customerId() !== profile.customerId) {
+          this.customerId.set(profile.customerId);
+          this.payments.loadByCustomer(profile.customerId);
+        }
+      });
+    }
   }
 
+  /** Only customers pay invoices; staff manage/view. */
+  readonly canPay = computed(() => !this.isStaff());
+
   retry(): void {
+    if (this.isStaff()) {
+      this.payments.loadAll();
+      return;
+    }
     const id = this.customerId();
     if (id) {
       this.payments.loadByCustomer(id);

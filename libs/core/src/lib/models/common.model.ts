@@ -78,5 +78,5 @@ export type TicketCategory = 'billing' | 'subscription' | 'technical' | 'general
 // SupportTicket.Priority { low, medium, high, urgent }
 export type TicketPriority = 'low' | 'medium' | 'high' | 'urgent';
 
-// SupportTicket.Status { open, in_progress, resolved, closed }
-export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
+// SupportTicket.TicketStatus { OPEN, IN_PROGRESS, RESOLVED, CLOSED }
+export type TicketStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';

@@ -60,6 +60,13 @@ export class DiscountService {
       .pipe(tap((updated) => this.upsert(updated)));
   }
 
+  /** PUT /api/discounts/{id}/activate. */
+  activate(id: number): Observable<Discount> {
+    return this.http
+      .put<Discount>(`${this.baseUrl}/${id}/activate`, {})
+      .pipe(tap((updated) => this.upsert(updated)));
+  }
+
   /** PUT /api/discounts/{id}/deactivate. */
   deactivate(id: number): Observable<Discount> {
     return this.http

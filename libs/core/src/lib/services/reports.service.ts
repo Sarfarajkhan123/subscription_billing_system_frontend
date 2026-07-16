@@ -1,20 +1,43 @@
-import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
+import { APP_ENVIRONMENT } from '../config/app-environment';
+import { ReportSummary } from '../models';
 
 /**
- * Reports data source — PLACEHOLDER.
+ * Owns the Reports summary HTTP + state. The JWT is attached automatically by
+ * the app-wide auth interceptor.
  *
- * The backend Reports APIs have not been implemented yet, so this service does
- * NOT define any mock contracts or make any HTTP calls. It exists only to keep
- * the feature structure (model + service + component + route) in place.
- *
- * When the Spring Boot Reports endpoints + DTOs are ready:
- *   1. Define the response interfaces in libs/core/.../models/report.model.ts.
- *   2. Add signals (data/loading/error) + a loadReports() here that calls the
- *      real endpoints via `${APP_ENVIRONMENT.apiUrl}/...` (same pattern as the
- *      other services).
- *   3. Replace the placeholder UI in ReportsPage with the real cards/charts.
+ * Endpoint:
+ *   GET /api/reports/summary   (Finance / IT Admin — 403 for other roles)
  */
 @Injectable({ providedIn: 'root' })
 export class ReportsService {
-  // Intentionally empty until the Reports backend exists.
+  private readonly http = inject(HttpClient);
+  private readonly env = inject(APP_ENVIRONMENT);
+  private readonly baseUrl = `${this.env.apiUrl}/reports`;
+
+  private readonly _summary = signal<ReportSummary | null>(null);
+  private readonly _loading = signal(false);
+  private readonly _error = signal<string | null>(null);
+
+  readonly summary = this._summary.asReadonly();
+  readonly loading = this._loading.asReadonly();
+  readonly error = this._error.asReadonly();
+
+  /** GET /api/reports/summary — loads the report summary into the signal. */
+  loadSummary(): void {
+    this._loading.set(true);
+    this._error.set(null);
+
+    this.http.get<ReportSummary>(`${this.baseUrl}/summary`).subscribe({
+      next: (summary) => {
+        this._summary.set(summary);
+        this._loading.set(false);
+      },
+      error: () => {
+        this._loading.set(false);
+        this._error.set('Could not load reports. Please try again.');
+      },
+    });
+  }
 }

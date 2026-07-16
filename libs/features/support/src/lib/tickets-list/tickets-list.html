@@ -4,10 +4,12 @@
       <h1>Support Tickets</h1>
       <p>Your support requests.</p>
     </div>
-    <button mat-flat-button color="primary" (click)="create()">
-      <mat-icon>add</mat-icon>
-      New ticket
-    </button>
+    @if (canCreate()) {
+      <button mat-flat-button color="primary" (click)="create()">
+        <mat-icon>add</mat-icon>
+        New ticket
+      </button>
+    }
   </header>
 
   @if (loading() && rows().length === 0) {

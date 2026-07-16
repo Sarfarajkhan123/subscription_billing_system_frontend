@@ -99,10 +99,13 @@ export const mockBackendInterceptor: HttpInterceptorFn = (req, next) => {
     '/admin/users',
     '/customers/me',
     '/subscriptions',
-    '/discounts/validate',
+    '/discounts',
     '/usage',
     '/invoices',
     '/dashboard',
+    '/payments',
+    '/support',
+    '/reports',
   ];
   if (LIVE_API_PREFIXES.some((p) => path === p || path.startsWith(p + '/'))) {
     return next(req);
@@ -314,7 +317,7 @@ export const mockBackendInterceptor: HttpInterceptorFn = (req, next) => {
       const id = Number(path.split('/')[2]);
       tickets = tickets.map((t) =>
         t.ticketId === id
-          ? { ...t, status: 'resolved', resolvedAt: '2026-07-12T12:00:00' }
+          ? { ...t, status: 'RESOLVED', updatedAt: '2026-07-12T12:00:00' }
           : t,
       );
       const updated = tickets.find((t) => t.ticketId === id);
@@ -323,7 +326,9 @@ export const mockBackendInterceptor: HttpInterceptorFn = (req, next) => {
 
     case /^PUT \/tickets\/\d+\/close$/.test(route): {
       const id = Number(path.split('/')[2]);
-      tickets = tickets.map((t) => (t.ticketId === id ? { ...t, status: 'closed' } : t));
+      tickets = tickets.map((t) =>
+        t.ticketId === id ? { ...t, status: 'CLOSED', updatedAt: '2026-07-12T12:00:00' } : t,
+      );
       const updated = tickets.find((t) => t.ticketId === id);
       return updated ? ok(updated) : next(req);
     }

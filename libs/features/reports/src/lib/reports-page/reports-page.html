@@ -4,13 +4,33 @@
     <p>Revenue and billing overview.</p>
   </header>
 
-  <div class="reports__placeholder">
-    <mat-icon>insights</mat-icon>
-    <h2>Reports are coming soon</h2>
-    <p>
-      The reporting APIs haven't been implemented on the backend yet. Once
-      they're available, this page will show revenue, pending payments, paid
-      invoices and a monthly-revenue chart.
-    </p>
-  </div>
+  @if (loading() && !summary()) {
+    <div class="reports__state" role="status">
+      <mat-progress-spinner diameter="40" mode="indeterminate" />
+      <span>Loading reports…</span>
+    </div>
+  } @else if (error() && !summary()) {
+    <div class="reports__state reports__state--error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ error() }}</span>
+      <button mat-stroked-button type="button" (click)="retry()">
+        <mat-icon>refresh</mat-icon> Retry
+      </button>
+    </div>
+  } @else if (summary()) {
+    <div class="reports__grid">
+      @for (card of cards(); track card.label) {
+        <div class="reports__card">
+          <span class="reports__card-label">{{ card.label }}</span>
+          <span class="reports__card-value">
+            @if (card.kind === 'currency') {
+              {{ card.value | currency }}
+            } @else {
+              {{ card.value | number }}
+            }
+          </span>
+        </div>
+      }
+    </div>
+  }
 </section>

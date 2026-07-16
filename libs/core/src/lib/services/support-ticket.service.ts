@@ -1,27 +1,24 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { APP_ENVIRONMENT } from '../config/app-environment';
-import { CreateTicketRequest, SupportTicket } from '../models';
+import { CreateTicketRequest, SupportTicket, TicketStatus } from '../models';
 
 /**
  * Owns support-ticket HTTP + list state.
  *
- * Base path is /api/tickets (the real controller mapping; the spec's
- * /api/support-tickets was incorrect).
- *
- * Endpoints:
- *   GET  /api/tickets/customer/{customerId}
- *   POST /api/tickets?customerId={id}
- *   PUT  /api/tickets/{id}/resolve
- *   PUT  /api/tickets/{id}/close
- *   PUT  /api/tickets/{id}            (full update)
+ * Backend controller: /api/support/tickets
+ *   POST /api/support/tickets              (CUSTOMER — identity from JWT)
+ *   GET  /api/support/tickets/my           (CUSTOMER — own tickets)
+ *   GET  /api/support/tickets              (SUPPORT / IT_ADMIN — all tickets)
+ *   GET  /api/support/tickets/{id}         (own for customer, any for staff)
+ *   PUT  /api/support/tickets/{id}/status  (SUPPORT / IT_ADMIN)
  */
 @Injectable({ providedIn: 'root' })
 export class SupportTicketService {
   private readonly http = inject(HttpClient);
   private readonly env = inject(APP_ENVIRONMENT);
-  private readonly baseUrl = `${this.env.apiUrl}/tickets`;
+  private readonly baseUrl = `${this.env.apiUrl}/support/tickets`;
 
   private readonly _tickets = signal<SupportTicket[]>([]);
   private readonly _loading = signal(false);
@@ -31,44 +28,42 @@ export class SupportTicketService {
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
 
-  /** GET /api/tickets/customer/{customerId}. */
-  loadByCustomer(customerId: number): void {
-    this._loading.set(true);
-    this._error.set(null);
-
-    this.http
-      .get<SupportTicket[]>(`${this.baseUrl}/customer/${customerId}`)
-      .subscribe({
-        next: (list) => {
-          this._tickets.set(list);
-          this._loading.set(false);
-        },
-        error: () => {
-          this._loading.set(false);
-          this._error.set('Could not load your tickets. Please try again.');
-        },
-      });
+  /** GET /api/support/tickets/my — the signed-in customer's own tickets. */
+  loadMine(): void {
+    this.load(`${this.baseUrl}/my`, 'Could not load your tickets. Please try again.');
   }
 
-  /** POST /api/tickets?customerId={id}. */
-  create(customerId: number, payload: CreateTicketRequest): Observable<SupportTicket> {
-    const params = new HttpParams().set('customerId', customerId);
+  /** GET /api/support/tickets — all tickets (SUPPORT / IT_ADMIN). */
+  loadAll(): void {
+    this.load(this.baseUrl, 'Could not load tickets. Please try again.');
+  }
+
+  private load(url: string, errorMsg: string): void {
+    this._loading.set(true);
+    this._error.set(null);
+    this.http.get<SupportTicket[]>(url).subscribe({
+      next: (list) => {
+        this._tickets.set(list);
+        this._loading.set(false);
+      },
+      error: () => {
+        this._loading.set(false);
+        this._error.set(errorMsg);
+      },
+    });
+  }
+
+  /** POST /api/support/tickets — customer opens a ticket (identity from JWT). */
+  create(payload: CreateTicketRequest): Observable<SupportTicket> {
     return this.http
-      .post<SupportTicket>(this.baseUrl, payload, { params })
+      .post<SupportTicket>(this.baseUrl, payload)
       .pipe(tap((created) => this._tickets.update((l) => [created, ...l])));
   }
 
-  /** PUT /api/tickets/{id}/resolve. */
-  resolve(id: number): Observable<SupportTicket> {
+  /** PUT /api/support/tickets/{id}/status — SUPPORT / IT_ADMIN update status. */
+  updateStatus(id: number, status: TicketStatus): Observable<SupportTicket> {
     return this.http
-      .put<SupportTicket>(`${this.baseUrl}/${id}/resolve`, {})
-      .pipe(tap((updated) => this.upsert(updated)));
-  }
-
-  /** PUT /api/tickets/{id}/close. */
-  close(id: number): Observable<SupportTicket> {
-    return this.http
-      .put<SupportTicket>(`${this.baseUrl}/${id}/close`, {})
+      .put<SupportTicket>(`${this.baseUrl}/${id}/status`, { status })
       .pipe(tap((updated) => this.upsert(updated)));
   }
 
